@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "UserSyncAccount": {
+      "title": "UserSyncAccount",
+      "description": "Root per-user E2EE cloud sync metadata and passphrase verifier.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name of the owner." },
+        "syncEnabled": { "type": "boolean", "description": "Whether encrypted sync is active." },
+        "keySaltBase64": { "type": "string", "description": "Base64 PBKDF2 salt for E2EE sync key derivation." },
+        "keyVerifierCipherBase64": { "type": "string", "description": "AES-GCM encrypted known verifier string." },
+        "keyVerifierIvBase64": { "type": "string", "description": "12-byte GCM IV for key verifier." },
+        "lastSyncSummary": { "type": "string", "description": "Non-sensitive summary count of synced records." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "displayName", "syncEnabled", "keySaltBase64", "keyVerifierCipherBase64", "keyVerifierIvBase64", "createdAt", "updatedAt"]
+    },
+    "EncryptedSyncRecord": {
+      "title": "EncryptedSyncRecord",
+      "description": "Client-side AES-256-GCM encrypted record envelope synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "recordType": {
+          "type": "string",
+          "enum": ["PROFILE", "CONTACT", "NOTE", "TASK", "REMINDER", "FINANCE", "BUDGET", "FILE_META", "VAULT_META", "CALC_HISTORY"],
+          "description": "Category of the encrypted local record."
+        },
+        "ivBase64": { "type": "string", "description": "Base64 12-byte AES-GCM IV." },
+        "ciphertextBase64": { "type": "string", "description": "Base64 AES-GCM ciphertext with 128-bit auth tag." },
+        "checksumSha256": { "type": "string", "description": "SHA-256 integrity digest of plaintext JSON." },
+        "clientUpdatedAtMillis": { "type": "integer", "description": "Client modification timestamp in epoch millis." },
+        "deletedFlag": { "type": "boolean", "description": "Tombstone marker for encrypted sync conflict resolution." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "recordType", "ivBase64", "ciphertextBase64", "checksumSha256", "clientUpdatedAtMillis", "deletedFlag", "createdAt", "updatedAt"]
+    },
+    "EBook": {
+      "title": "EBook",
+      "description": "User-uploaded e-book supporting PUBLIC (visible to all signed-in users) and PRIVATE (owner-only) visibility.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Firebase Auth UID of the uploader." },
+        "ownerName": { "type": "string", "description": "Display name of the uploader." },
+        "title": { "type": "string", "description": "E-Book title." },
+        "author": { "type": "string", "description": "Book author." },
+        "category": { "type": "string", "description": "Category tag such as Ministry, Christian, Study, or General." },
+        "description": { "type": "string", "description": "Short summary or notes." },
+        "visibility": {
+          "type": "string",
+          "enum": ["PUBLIC", "PRIVATE"],
+          "description": "Access visibility mode."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["application/pdf", "text/plain", "application/epub+zip"],
+          "description": "MIME type of the e-book."
+        },
+        "fileSizeBytes": { "type": "integer", "description": "Original e-book size in bytes." },
+        "contentBase64": { "type": "string", "description": "Base64 payload (up to 720KB) for inline cloud reading." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of upload." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["ownerUid", "ownerName", "title", "author", "category", "description", "visibility", "mimeType", "fileSizeBytes", "contentBase64", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSyncAccount" },
+      "description": "Per-user E2EE sync account header."
+    },
+    "/users/{userId}/encrypted_records/{recordId}": {
+      "schema": { "$ref": "#/entities/EncryptedSyncRecord" },
+      "description": "Per-user AES-256-GCM encrypted sync records."
+    },
+    "/ebooks/{ebookId}": {
+      "schema": { "$ref": "#/entities/EBook" },
+      "description": "E-Books library supporting PUBLIC community books and PRIVATE owner-only books."
+    }
+  }
+}

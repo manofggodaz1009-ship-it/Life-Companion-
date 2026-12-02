@@ -1,0 +1,92 @@
+{
+  "project_info": {
+    "project_number": "105154072424",
+    "project_id": "gen-lang-client-0712405185",
+    "storage_bucket": "gen-lang-client-0712405185.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:105154072424:android:cc5fafee31b73dadef10dd",
+        "android_client_info": {
+          "package_name": "com.aistudio.justsayfree.k7m2xp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "105154072424-7489djf2jr3q0pajq34ba9s2ht632ngg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.justsayfree.k7m2xp",
+            "certificate_hash": "06564328199bd938746be102bcefe08bf53e5690"
+          }
+        },
+        {
+          "client_id": "105154072424-7c2msqdhsn1fiqpq5k0q35bu0ntr82t5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.justsayfree.k7m2xp",
+            "certificate_hash": "e17279aa0ac4479f779def6f06ed9efcec524963"
+          }
+        },
+        {
+          "client_id": "105154072424-sfdqsn1ee1kl6qsuud8tla5dempl1a29.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwBUaq2LWlxgcxQ1wLZptEKDy7cFH4i8o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "105154072424-sfdqsn1ee1kl6qsuud8tla5dempl1a29.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:105154072424:android:dc79b4189756101def10dd",
+        "android_client_info": {
+          "package_name": "com.lifecompanion.personalassistant"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "105154072424-p4711rotjp8shge7vdmlo3l813gj799i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.lifecompanion.personalassistant",
+            "certificate_hash": "4698067ac336d7cf3401bb64489e222cbf04d6d5"
+          }
+        },
+        {
+          "client_id": "105154072424-sfdqsn1ee1kl6qsuud8tla5dempl1a29.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwBUaq2LWlxgcxQ1wLZptEKDy7cFH4i8o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "105154072424-sfdqsn1ee1kl6qsuud8tla5dempl1a29.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

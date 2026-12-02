@@ -1,0 +1,32 @@
+LIFE COMPANION — FINAL BUILD & SIGNING REPORT
+Owner: ANTONY DANIEL
+Ministry: கிறிஸ்துவுக்குள் நம்பிக்கையான வாழ்க்கை மினிஸ்ட்ரீஸ் (Faithful Life in Christ Ministries)
+Application ID: com.lifecompanion.personalassistant
+
+DELIVERABLES:
+1. LIFE_COMPANION_RELEASE_SIGNED.apk  -> Custom Release-Keystore Signed APK
+2. LIFE_COMPANION_PREMIUM.apk         -> Debug APK
+3. KEYSTORE/life_companion_release.jks       -> JKS Release Keystore
+4. KEYSTORE/life_companion_release_v12.p12   -> PKCS12 (.p12 / v12) Release Keystore
+5. KEYSTORE/KEYSTORE_PASSWORD.txt            -> Passwords, Alias & SHA-1/SHA-256 Fingerprints
+6. LIFE_COMPANION_COMPLETE_SOURCE.zip        -> Full Kotlin/Compose Project Archive
+7. SOURCE_PROJECT/                           -> Unpacked Source Project
+
+APKSIGNER VERIFICATION (Release APK):
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=ANTONY DANIEL, OU=Faithful Life in Christ Ministries, O=ANTONY DANIEL, L=Chennai, ST=Tamil Nadu, C=IN
+Signer #1 certificate SHA-256 digest: 473fb9053b3f6ac4c2be52ff332cb85e972f94179ed94baa67d4c67b0ab6f6ac
+Signer #1 certificate SHA-1 digest: 5b5851d9f8efd5e4e7dbe1314dbbb3eb60d52dfc
+Signer #1 certificate MD5 digest: 370e1f95e7fbd473f8a796a7410a20ac
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: c583275fd64ffc61e9c50467c50544a7e3210a974a76ffeb11faa56a29d7e1bd
+Signer #1 public key SHA-1 digest: efadcf86f80c2b21c3852f1b5d3be6da231a784d
+Signer #1 public key MD5 digest: f3950a432d1d0e0f4e08be1bc1c2a4d6

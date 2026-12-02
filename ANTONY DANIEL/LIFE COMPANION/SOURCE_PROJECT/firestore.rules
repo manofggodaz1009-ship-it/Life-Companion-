@@ -1,0 +1,213 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRecordType(t) {
+      return t in [
+        'PROFILE', 'CONTACT', 'NOTE', 'TASK', 'REMINDER',
+        'FINANCE', 'BUDGET', 'FILE_META', 'VAULT_META', 'CALC_HISTORY'
+      ];
+    }
+
+    function isValidUserSyncAccount(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 120 &&
+             data.syncEnabled is bool &&
+             data.keySaltBase64 is string &&
+             data.keySaltBase64.size() >= 16 &&
+             data.keySaltBase64.size() <= 128 &&
+             data.keyVerifierCipherBase64 is string &&
+             data.keyVerifierCipherBase64.size() >= 16 &&
+             data.keyVerifierCipherBase64.size() <= 512 &&
+             data.keyVerifierIvBase64 is string &&
+             data.keyVerifierIvBase64.size() >= 12 &&
+             data.keyVerifierIvBase64.size() <= 64 &&
+             (!('lastSyncSummary' in data) || (data.lastSyncSummary is string && data.lastSyncSummary.size() <= 200)) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidEncryptedSyncRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidRecordType(data.recordType) &&
+             data.ivBase64 is string &&
+             data.ivBase64.size() >= 12 &&
+             data.ivBase64.size() <= 64 &&
+             data.ciphertextBase64 is string &&
+             data.ciphertextBase64.size() >= 16 &&
+             data.ciphertextBase64.size() <= 750000 &&
+             data.checksumSha256 is string &&
+             data.checksumSha256.size() == 64 &&
+             data.clientUpdatedAtMillis is int &&
+             data.clientUpdatedAtMillis >= 0 &&
+             data.deletedFlag is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidEBook(data) {
+      return data.ownerUid is string &&
+             data.ownerUid.size() >= 1 &&
+             data.ownerUid.size() <= 128 &&
+             data.ownerName is string &&
+             data.ownerName.size() >= 1 &&
+             data.ownerName.size() <= 120 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 140 &&
+             data.author is string &&
+             data.author.size() >= 1 &&
+             data.author.size() <= 120 &&
+             data.category is string &&
+             data.category.size() >= 1 &&
+             data.category.size() <= 40 &&
+             data.description is string &&
+             data.description.size() <= 500 &&
+             data.visibility in ['PUBLIC', 'PRIVATE'] &&
+             data.mimeType in ['application/pdf', 'text/plain', 'application/epub+zip'] &&
+             data.fileSizeBytes is int &&
+             data.fileSizeBytes >= 0 &&
+             data.contentBase64 is string &&
+             data.contentBase64.size() <= 720000 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'syncEnabled',
+                         'keySaltBase64', 'keyVerifierCipherBase64', 'keyVerifierIvBase64',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'syncEnabled',
+                         'keySaltBase64', 'keyVerifierCipherBase64', 'keyVerifierIvBase64',
+                         'lastSyncSummary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       isValidUserSyncAccount(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserSyncAccount(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'syncEnabled', 'keySaltBase64',
+                         'keyVerifierCipherBase64', 'keyVerifierIvBase64',
+                         'lastSyncSummary', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /encrypted_records/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(recordId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'recordType', 'ivBase64', 'ciphertextBase64',
+                           'checksumSha256', 'clientUpdatedAtMillis', 'deletedFlag',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'recordType', 'ivBase64', 'ciphertextBase64',
+                           'checksumSha256', 'clientUpdatedAtMillis', 'deletedFlag',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt <= request.time &&
+                         isValidEncryptedSyncRecord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(recordId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().recordType == existing().recordType &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidEncryptedSyncRecord(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'ivBase64', 'ciphertextBase64', 'checksumSha256',
+                           'clientUpdatedAtMillis', 'deletedFlag', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+    }
+
+    match /ebooks/{ebookId} {
+      allow get: if isSignedIn() &&
+                    isValidId(ebookId) &&
+                    (existing().visibility == 'PUBLIC' || existing().ownerUid == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+                     (existing().visibility == 'PUBLIC' || existing().ownerUid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(ebookId) &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'ownerUid', 'ownerName', 'title', 'author', 'category',
+                         'description', 'visibility', 'mimeType', 'fileSizeBytes',
+                         'contentBase64', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerUid', 'ownerName', 'title', 'author', 'category',
+                         'description', 'visibility', 'mimeType', 'fileSizeBytes',
+                         'contentBase64', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       isValidEBook(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(ebookId) &&
+                       existing().ownerUid == request.auth.uid &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidEBook(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'author', 'category', 'description', 'visibility', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(ebookId) &&
+                       existing().ownerUid == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Life Companion",
+  "description": "LIFE COMPANION – Antony Daniel Premium Edition: Complete offline-first personal assistant, 170+ utilities, AES-GCM encrypted 5-vault Personal Wallet, App Lock, Voice Command Module, and multi-language suite.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
